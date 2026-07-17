@@ -7,15 +7,16 @@ can read (`~/.ssh`, `~/.npmrc`, browser profiles), and talk to the network. See
 [security-incidents.md](security-incidents.md) for real-world attacks that used exactly
 this mechanism.
 
-The ecosystem has been moving away from "run everything by default": **pnpm (since v10),
-Bun, and Deno block dependency install scripts by default**, while **npm and Yarn still
-run them** unless you opt out.
+The ecosystem has been moving away from "run everything by default": **pnpm (since v10,
+Jan 2025), Bun, Deno, and now npm itself (since v12, July 2026) block dependency install
+scripts by default**, while **npm ≤ 11 and Yarn still run them** unless you opt out.
 
 ## Comparison table
 
 | Package manager | Runs dependency install scripts by default? | Disable globally | Disable per project | Allowlist per package | Docs |
 |---|---|---|---|---|---|
-| **npm** | ✅ yes | `npm config set ignore-scripts true` (user/global `.npmrc`) | `ignore-scripts=true` in project `.npmrc`, or `npm install --ignore-scripts` per run | ❌ not built in (all-or-nothing; see notes) | [config: ignore-scripts](https://docs.npmjs.com/cli/v11/using-npm/config#ignore-scripts), [scripts lifecycle](https://docs.npmjs.com/cli/v11/using-npm/scripts) |
+| **npm ≥ 12** (July 2026) | ❌ **no — blocked by default** (`allowScripts` defaults to off; git and remote-URL dependencies are also blocked by default via `--allow-git=none` / `--allow-remote=none`) | already the default | already the default | ✅ `allowScripts` allowlist in `package.json`, reviewed/approved via `npm approve-scripts` | [npm v12 migration discussion](https://github.com/orgs/community/discussions/198547), [announcement coverage](https://thehackernews.com/2026/07/npm-12-disables-install-scripts-by.html) |
+| **npm ≤ 11** | ✅ yes | `npm config set ignore-scripts true` (user/global `.npmrc`) | `ignore-scripts=true` in project `.npmrc`, or `npm install --ignore-scripts` per run | ❌ not built in (all-or-nothing; see notes) | [config: ignore-scripts](https://docs.npmjs.com/cli/v11/using-npm/config#ignore-scripts), [scripts lifecycle](https://docs.npmjs.com/cli/v11/using-npm/scripts) |
 | **Yarn classic (v1)** | ✅ yes | `yarn config set ignore-scripts true` | `ignore-scripts true` in `.yarnrc`, or `yarn install --ignore-scripts` | ❌ not built in | [yarn install](https://classic.yarnpkg.com/en/docs/cli/install) |
 | **Yarn Berry (v2+)** | ✅ yes | `enableScripts: false` in `~/.yarnrc.yml` | `enableScripts: false` in project `.yarnrc.yml` | ✅ `dependenciesMeta.<pkg>.built` — deny-list by default, allow-list when `enableScripts: false` | [enableScripts](https://yarnpkg.com/configuration/yarnrc#enableScripts), [dependenciesMeta.built](https://yarnpkg.com/configuration/manifest#dependenciesMeta) |
 | **pnpm ≥ 10** | ❌ **no — blocked by default** | already the default | already the default | ✅ `pnpm.onlyBuiltDependencies` in `package.json` / `pnpm-workspace.yaml`, interactive `pnpm approve-builds` | [onlyBuiltDependencies](https://pnpm.io/settings#onlybuiltdependencies), [approve-builds](https://pnpm.io/cli/approve-builds), [v10 release notes](https://github.com/pnpm/pnpm/releases/tag/v10.0.0) |
@@ -25,7 +26,17 @@ run them** unless you opt out.
 
 ## Recommended configurations
 
-### npm — disable install scripts for every project (recommended)
+### npm ≥ 12 — the default is already safe
+
+```bash
+npm approve-scripts        # review pending scripts, build the allowlist
+```
+
+Approved packages land in an `allowScripts` allowlist committed in `package.json`.
+Git-hosted and remote-URL dependencies additionally need explicit `--allow-git` /
+`--allow-remote` opt-ins.
+
+### npm ≤ 11 — disable install scripts for every project (recommended)
 
 ```bash
 # user-wide (~/.npmrc)
@@ -104,6 +115,12 @@ deno approve-scripts     # interactive, persisted to deno.json (Deno >= 2.6)
   script still gets an implicit `node-gyp rebuild` install script from npm
   ([docs](https://docs.npmjs.com/cli/v11/using-npm/scripts#npm-install)). The scanners in
   this repo flag that case too.
+- **Runtime downloaders evade install-script scanning:** some packages have reacted to
+  blocked install scripts by moving binary downloads to first use — e.g. `electron@43`
+  publishes **no** lifecycle scripts at all anymore (it still ships `install.js`, invoked
+  lazily at runtime), and `playwright` downloads browsers via an explicit
+  `npx playwright install` step. Such packages look "clean" to any package.json-based
+  scanner, including this repo's.
 - **CI is a prime target**: install scripts in CI can read repository secrets and npm
   publish tokens — this is exactly how the Shai-Hulud worm propagated. Use
   `--ignore-scripts` in CI wherever possible.
