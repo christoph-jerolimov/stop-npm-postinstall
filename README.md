@@ -96,6 +96,31 @@ script sources they reference and asks a headless Claude agent (`claude -p`) wha
 script does, what capabilities it uses (network, binaries, env vars), and how risky it
 is. Reports land in `data/analysis/<package>.md`.
 
+## Findings (initial dataset, 2026-07-17)
+
+Scanning the full dependency trees of the two research corpora plus the npm cache they
+populated — **1044 unique package versions (860 package names)** — found only **15
+packages** that declare install-time lifecycle scripts. Every one was analyzed by a
+Claude agent ([data/analysis/](data/analysis/)); none showed malicious behavior:
+
+- **MEDIUM risk** (download and run binaries at install time): `@prisma/engines`,
+  `better-sqlite3` (unverified prebuilt from GitHub Releases), `chromedriver`, `cypress`,
+  `puppeteer`
+- **LOW risk**: `@swc/core`, `bcrypt`, `core-js` (funding banner only), `cpu-features`,
+  `esbuild`, `prisma`, `sharp`, `ssh2`, `unrs-resolver`, `yarn`
+
+Notable observations:
+
+- The raw top-100 by download count consists almost entirely of tiny transitive utility
+  libraries — its whole 155-package tree contains a single install script (`esbuild`).
+- Several high-profile packages have recently **dropped their install scripts entirely**:
+  `electron@43` and `sharp@0.35` ship no lifecycle scripts anymore (binaries arrive via
+  optionalDependencies or lazy first-run downloads), and `playwright` uses an explicit
+  CLI step. Good for install-time safety — but invisible to install-script scanners, so
+  "0 postinstall hooks" no longer means "0 code downloads."
+- The ecosystem shift is real: **npm 12 (July 2026) now blocks install scripts by
+  default**, joining pnpm ≥ 10, Bun, and Deno.
+
 ## The dataset: top-100 npm packages
 
 As an initial corpus, [research/top-100/](research/top-100/) contains a project depending

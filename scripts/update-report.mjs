@@ -78,20 +78,23 @@ lines.push(`- **${clean.length}** package versions do not`);
 lines.push('');
 lines.push('## Packages WITH install scripts');
 lines.push('');
-lines.push('| Package | Version | Hook | Command | Analysis |');
-lines.push('|---|---|---|---|---|');
+lines.push('| Package | Version | Hook | Command | Risk | Analysis |');
+lines.push('|---|---|---|---|---|---|');
 for (const p of flagged) {
   const rows = [];
   for (const hook of INSTALL_HOOKS) {
     if (p.hooks?.[hook]) rows.push([hook, p.hooks[hook]]);
   }
   if (p.implicitNodeGyp) rows.push(['install (implicit)', 'node-gyp rebuild (default script: package ships binding.gyp)']);
-  const analysisFile = `analysis/${safeFileName(p.name)}.md`;
-  const analysis = fs.existsSync(path.join(analysisDir, `${safeFileName(p.name)}.md`))
-    ? `[analysis](${analysisFile})`
-    : '—';
+  const analysisFile = path.join(analysisDir, `${safeFileName(p.name)}.md`);
+  let analysis = '—';
+  let risk = '?';
+  if (fs.existsSync(analysisFile)) {
+    analysis = `[analysis](analysis/${safeFileName(p.name)}.md)`;
+    risk = /\*\*(LOW|MEDIUM|HIGH)\*\*/.exec(fs.readFileSync(analysisFile, 'utf8'))?.[1] ?? '?';
+  }
   for (const [hook, cmd] of rows) {
-    lines.push(`| \`${p.name}\` | ${p.version} | ${hook} | \`${escapeMd(cmd)}\` | ${analysis} |`);
+    lines.push(`| \`${p.name}\` | ${p.version} | ${hook} | \`${escapeMd(cmd)}\` | ${risk} | ${analysis} |`);
   }
 }
 lines.push('');

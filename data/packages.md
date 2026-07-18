@@ -8,23 +8,23 @@
 
 ## Packages WITH install scripts
 
-| Package | Version | Hook | Command | Analysis |
-|---|---|---|---|---|
-| `@prisma/engines` | 7.8.0 | postinstall | `node scripts/postinstall.js` | — |
-| `@swc/core` | 1.15.43 | postinstall | `node postinstall.js` | — |
-| `bcrypt` | 6.0.0 | install | `node-gyp-build` | — |
-| `better-sqlite3` | 12.11.1 | install | `prebuild-install \|\| node-gyp rebuild --release` | — |
-| `chromedriver` | 147.0.0 | install | `node install.js` | — |
-| `core-js` | 3.49.0 | postinstall | `node -e "try{require('./postinstall')}catch(e){}"` | — |
-| `cpu-features` | 0.0.10 | install | `node buildcheck.js > buildcheck.gypi && node-gyp rebuild` | — |
-| `cypress` | 15.18.1 | postinstall | `node dist/index.js --exec install` | — |
-| `esbuild` | 0.28.1 | postinstall | `node install.js` | — |
-| `prisma` | 7.8.0 | preinstall | `node scripts/preinstall-entry.js` | — |
-| `puppeteer` | 25.3.0 | postinstall | `node install.mjs` | — |
-| `sharp` | 0.34.5 | install | `node install/check.js \|\| npm run build` | — |
-| `ssh2` | 1.17.0 | install | `node install.js` | — |
-| `unrs-resolver` | 1.12.2 | postinstall | `node postinstall.js` | — |
-| `yarn` | 1.22.22 | preinstall | `:; (node ./preinstall.js > /dev/null 2>&1 \|\| true)` | — |
+| Package | Version | Hook | Command | Risk | Analysis |
+|---|---|---|---|---|---|
+| `@prisma/engines` | 7.8.0 | postinstall | `node scripts/postinstall.js` | MEDIUM | [analysis](analysis/prisma__engines.md) |
+| `@swc/core` | 1.15.43 | postinstall | `node postinstall.js` | LOW | [analysis](analysis/swc__core.md) |
+| `bcrypt` | 6.0.0 | install | `node-gyp-build` | LOW | [analysis](analysis/bcrypt.md) |
+| `better-sqlite3` | 12.11.1 | install | `prebuild-install \|\| node-gyp rebuild --release` | MEDIUM | [analysis](analysis/better-sqlite3.md) |
+| `chromedriver` | 147.0.0 | install | `node install.js` | MEDIUM | [analysis](analysis/chromedriver.md) |
+| `core-js` | 3.49.0 | postinstall | `node -e "try{require('./postinstall')}catch(e){}"` | LOW | [analysis](analysis/core-js.md) |
+| `cpu-features` | 0.0.10 | install | `node buildcheck.js > buildcheck.gypi && node-gyp rebuild` | LOW | [analysis](analysis/cpu-features.md) |
+| `cypress` | 15.18.1 | postinstall | `node dist/index.js --exec install` | MEDIUM | [analysis](analysis/cypress.md) |
+| `esbuild` | 0.28.1 | postinstall | `node install.js` | LOW | [analysis](analysis/esbuild.md) |
+| `prisma` | 7.8.0 | preinstall | `node scripts/preinstall-entry.js` | LOW | [analysis](analysis/prisma.md) |
+| `puppeteer` | 25.3.0 | postinstall | `node install.mjs` | MEDIUM | [analysis](analysis/puppeteer.md) |
+| `sharp` | 0.34.5 | install | `node install/check.js \|\| npm run build` | LOW | [analysis](analysis/sharp.md) |
+| `ssh2` | 1.17.0 | install | `node install.js` | LOW | [analysis](analysis/ssh2.md) |
+| `unrs-resolver` | 1.12.2 | postinstall | `node postinstall.js` | LOW | [analysis](analysis/unrs-resolver.md) |
+| `yarn` | 1.22.22 | preinstall | `:; (node ./preinstall.js > /dev/null 2>&1 \|\| true)` | LOW | [analysis](analysis/yarn.md) |
 
 ## Packages WITHOUT install scripts
 
